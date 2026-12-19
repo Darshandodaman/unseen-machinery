@@ -24,8 +24,11 @@ const Register = () => {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        <h2 className="auth-title">Create Account</h2>
-        <p className="auth-subtitle">Start automating your workflows with AI</p>
+        <span className="auth-badge">Zero-Delay Patient Care</span>
+        <h2 className="auth-title">Create Staff Account</h2>
+        <p className="auth-subtitle">
+          Join the real-time hospital supply, lab, and staff coordination network.
+        </p>
 
         {error && <div className="alert-error">{error}</div>}
 
@@ -35,18 +38,18 @@ const Register = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Test User"
+              placeholder="Dr. Ananya Rao"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Email Address</label>
+            <label className="form-label">Hospital Email</label>
             <input
               type="email"
               className="form-input"
-              placeholder="you@company.com"
+              placeholder="ananya@hospital.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -73,7 +76,7 @@ const Register = () => {
         </form>
 
         <p className="auth-footer">
-          Already have an account? <Link to="/login">Login</Link>
+          Already registered? <Link to="/login">Sign in</Link>
         </p>
       </div>
     </div>

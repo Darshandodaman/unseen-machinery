@@ -11,32 +11,31 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex items-center justify-between text-white">
-      <Link to="/" className="font-bold text-lg tracking-wide text-indigo-400">
-        The Unseen Machinery
+    <nav className="navbar">
+      <Link to="/" className="navbar-brand">
+        <span className="brand-icon">✚</span>
+        <span className="brand-text">The Unseen Machinery</span>
+        <span className="brand-tag">MedOps</span>
       </Link>
 
-      <div className="flex items-center gap-5 text-sm">
+      <div className="navbar-links">
         {token ? (
           <>
-            <Link to="/dashboard" className="hover:text-indigo-400">Dashboard</Link>
-            <Link to="/submit" className="hover:text-indigo-400">Submit Request</Link>
-            <Link to="/approvals" className="hover:text-indigo-400">Approvals</Link>
-            <Link to="/policies" className="hover:text-indigo-400">Policies</Link>
-            <Link to="/analytics" className="hover:text-indigo-400">Analytics</Link>
-            <span className="text-slate-400">{user?.name || user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-white"
-            >
+            <Link to="/dashboard" className="nav-link">Command Center</Link>
+            <Link to="/submit" className="nav-link">Report Delay</Link>
+            <Link to="/approvals" className="nav-link">Escalations</Link>
+            <Link to="/policies" className="nav-link">SLA Policies</Link>
+            <Link to="/analytics" className="nav-link">Analytics</Link>
+            <span className="nav-user">{user?.name || user?.email}</span>
+            <button onClick={handleLogout} className="btn btn-danger">
               Logout
             </button>
           </>
         ) : (
           <>
-            <Link to="/login" className="hover:text-indigo-400">Login</Link>
-            <Link to="/register" className="bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded">
-              Register
+            <Link to="/login" className="nav-link">Login</Link>
+            <Link to="/register" className="btn btn-primary">
+              Register Hospital Staff
             </Link>
           </>
         )}
