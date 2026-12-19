@@ -21,48 +21,47 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-8 text-white">
-        <h2 className="text-2xl font-bold mb-6 text-center">Login</h2>
-        {error && (
-          <div className="bg-red-500/20 border border-red-500 text-red-300 text-sm p-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm mb-1 text-slate-300">Email</label>
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h2 className="auth-title">Welcome Back</h2>
+        <p className="auth-subtitle">Sign in to The Unseen Machinery</p>
+
+        {error && <div className="alert-error">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
             <input
               type="email"
+              className="form-input"
+              placeholder="you@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 focus:outline-none focus:border-indigo-500"
             />
           </div>
-          <div>
-            <label className="block text-sm mb-1 text-slate-300">Password</label>
+          <div className="form-group">
+            <label className="form-label">Password</label>
             <input
               type="password"
+              className="form-input"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 focus:outline-none focus:border-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 py-2 rounded font-medium"
+            className="btn btn-primary btn-full"
           >
             {loading ? "Signing in..." : "Login"}
           </button>
         </form>
-        <p className="text-sm text-center text-slate-400 mt-4">
-          Don't have an account?{" "}
-          <Link to="/register" className="text-indigo-400 hover:underline">
-            Register
-          </Link>
+
+        <p className="auth-footer">
+          Don&apos;t have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </div>

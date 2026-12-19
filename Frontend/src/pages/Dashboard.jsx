@@ -1,139 +1,85 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import api from '../api/axios';
-import { PlusCircle, Clock, CheckCircle2, XCircle, Activity } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-export default function Dashboard() {
-  const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    api.get('/requests')
-      .then((res) => setRequests(res.data))
-      .catch((err) => console.error(err))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const stats = {
-    total: requests.length,
-    awaiting: requests.filter((r) => r.overallStatus === 'AWAITING_APPROVAL').length,
-    completed: requests.filter((r) => r.overallStatus === 'COMPLETED').length,
-    rejected: requests.filter((r) => r.overallStatus === 'REJECTED').length,
-  };
-
-  const badgeStyle = (status) => {
-    switch (status) {
-      case 'COMPLETED':
-        return 'bg-emerald-100 text-emerald-700';
-      case 'AWAITING_APPROVAL':
-        return 'bg-amber-100 text-amber-700';
-      case 'REJECTED':
-        return 'bg-red-100 text-red-700';
-      default:
-        return 'bg-indigo-100 text-indigo-700';
-    }
-  };
+const Dashboard = () => {
+  const { user } = useAuth();
 
   return (
-    <div className="max-w-7xl mx-auto p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="page-container">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Workflow Dashboard</h1>
-          <p className="text-sm text-slate-500">Live status of autonomous business workflows</p>
+          <h1 className="page-title">
+            Welcome, {user?.name || "Operator"} 👋
+          </h1>
+          <p className="page-subtitle">
+            Monitor autonomous AI workflows, approvals, and policy compliance.
+          </p>
         </div>
-        <Link
-          to="/submit"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition"
-        >
-          <PlusCircle className="w-4 h-4" />
-          New Request
+        <Link to="/submit" className="btn btn-primary">
+          + New Workflow Request
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-center gap-4">
-          <div className="p-3 bg-indigo-50 rounded-lg text-indigo-600"><Activity className="w-5 h-5" /></div>
-          <div>
-            <p className="text-xs text-slate-500 font-medium">Total Workflows</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.total}</p>
-          </div>
+      <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-label">Active Workflows</div>
+          <div className="stat-value">12</div>
+          <span className="stat-badge">System Online</span>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-center gap-4">
-          <div className="p-3 bg-amber-50 rounded-lg text-amber-600"><Clock className="w-5 h-5" /></div>
-          <div>
-            <p className="text-xs text-slate-500 font-medium">Awaiting Approval</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.awaiting}</p>
-          </div>
+        <div className="stat-card">
+          <div className="stat-label">Pending Approvals</div>
+          <div className="stat-value">3</div>
+          <span className="stat-badge" style={{ background: "rgba(245, 158, 11, 0.15)", color: "#fbbf24" }}>
+            Action Needed
+          </span>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-center gap-4">
-          <div className="p-3 bg-emerald-50 rounded-lg text-emerald-600"><CheckCircle2 className="w-5 h-5" /></div>
-          <div>
-            <p className="text-xs text-slate-500 font-medium">Completed</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.completed}</p>
-          </div>
+        <div className="stat-card">
+          <div className="stat-label">Active Policies</div>
+          <div className="stat-value">8</div>
+          <span className="stat-badge">Enforced</span>
         </div>
-        <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-center gap-4">
-          <div className="p-3 bg-red-50 rounded-lg text-red-600"><XCircle className="w-5 h-5" /></div>
-          <div>
-            <p className="text-xs text-slate-500 font-medium">Rejected</p>
-            <p className="text-2xl font-bold text-slate-900">{stats.rejected}</p>
-          </div>
+        <div className="stat-card">
+          <div className="stat-label">Automation Rate</div>
+          <div className="stat-value">94%</div>
+          <span className="stat-badge">Optimal</span>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h2 className="font-semibold text-slate-900">Recent Requests</h2>
-        </div>
+      <div className="actions-grid">
+        <Link to="/submit" className="action-card">
+          <div>
+            <h3>Submit Request</h3>
+            <p>Trigger a new AI-evaluated business workflow or operational request.</p>
+          </div>
+          <span className="action-link">Open workflow form →</span>
+        </Link>
 
-        {loading ? (
-          <p className="p-6 text-slate-500 text-sm">Loading workflows...</p>
-        ) : requests.length === 0 ? (
-          <div className="p-8 text-center text-slate-500 text-sm">
-            No workflows yet. Click <strong>New Request</strong> to submit your first AI-routed request!
+        <Link to="/approvals" className="action-card">
+          <div>
+            <h3>Approvals Queue</h3>
+            <p>Review, approve, or reject requests escalated by the AI policy engine.</p>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-600 font-medium border-b border-slate-200">
-                <tr>
-                  <th className="px-6 py-3">Request ID</th>
-                  <th className="px-6 py-3">Item / Summary</th>
-                  <th className="px-6 py-3">Department</th>
-                  <th className="px-6 py-3">Vendor</th>
-                  <th className="px-6 py-3">Est. Cost</th>
-                  <th className="px-6 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {requests.map((r) => (
-                  <tr key={r._id} className="hover:bg-slate-50">
-                    <td className="px-6 py-3 font-mono text-xs">
-                      <Link
-                        to={`/requests/${r.requestId}`}
-                        className="text-indigo-600 hover:underline font-medium"
-                      >
-                        {r.requestId}
-                      </Link>
-                    </td>
-                    <td className="px-6 py-3 max-w-xs truncate">{r.extractedIntent?.item || r.rawInput}</td>
-                    <td className="px-6 py-3">{r.extractedIntent?.department}</td>
-                    <td className="px-6 py-3">{r.extractedIntent?.vendorName}</td>
-                    <td className="px-6 py-3 font-medium">
-                      ${(r.extractedIntent?.estimatedCost || 0).toLocaleString()}
-                    </td>
-                    <td className="px-6 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${badgeStyle(r.overallStatus)}`}>
-                        {r.overallStatus.replace('_', ' ')}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <span className="action-link">Review approvals →</span>
+        </Link>
+
+        <Link to="/policies" className="action-card">
+          <div>
+            <h3>Governance Policies</h3>
+            <p>Configure automated rules and thresholds for autonomous decision-making.</p>
           </div>
-        )}
+          <span className="action-link">Manage policies →</span>
+        </Link>
+
+        <Link to="/analytics" className="action-card">
+          <div>
+            <h3>Analytics &amp; Insights</h3>
+            <p>Inspect workflow throughput, approval latency, and automation health.</p>
+          </div>
+          <span className="action-link">View analytics →</span>
+        </Link>
       </div>
     </div>
   );
-}
+};
+
+export default Dashboard;
