@@ -12,6 +12,7 @@ import TrackRequests from "./pages/TrackRequests";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
 import PartnerHospitals from "./pages/PartnerHospitals";
+import DoctorRoster from "./pages/DoctorRoster";
 import Policies from "./pages/Policies";
 import RequestDetails from "./pages/RequestDetails";
 
@@ -88,6 +89,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <PartnerHospitals />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roster"
+            element={
+              <ProtectedRoute>
+                <DoctorRoster />
               </ProtectedRoute>
             }
           />
