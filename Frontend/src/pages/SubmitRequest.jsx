@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { ShieldCheck, Send, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { analyzeRequestIntent } from "../utils/policyEngine";
 
 const API_URL =
   import.meta.env.VITE_API_URL || "https://unseen-machinery.onrender.com/api";
@@ -18,6 +20,10 @@ const SubmitRequest = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const preview = analyzeRequestIntent(
+    `${title} ${category} ${department} ${priority} ${description}`
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,7 +54,7 @@ const SubmitRequest = () => {
       );
 
       setSuccess(
-        "Delay report submitted successfully. Escalation engine notified."
+        `Delay report submitted under policy ${preview.policyId}. Escalation engine notified.`
       );
       setTitle("");
       setDescription("");
@@ -81,8 +87,8 @@ const SubmitRequest = () => {
           <div
             style={{
               background: "var(--success-bg)",
-              border: "1px solid rgba(16, 185, 129, 0.4)",
-              color: "#6ee7b7",
+              border: "1px solid rgba(52, 211, 153, 0.35)",
+              color: "var(--success)",
               padding: "0.7rem 0.95rem",
               borderRadius: "8px",
               fontSize: "0.88rem",
@@ -170,6 +176,62 @@ const SubmitRequest = () => {
             />
           </div>
 
+          {/* Live Intent Extraction & Policy Preview */}
+          {(title.trim() || description.trim()) && (
+            <div
+              style={{
+                background: "var(--bg-input)",
+                border: "1px solid var(--border-strong)",
+                borderLeft: "3px solid var(--primary-light)",
+                borderRadius: "10px",
+                padding: "1rem 1.2rem",
+                marginBottom: "1.2rem",
+                fontSize: "0.84rem",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  fontWeight: 700,
+                  color: "var(--primary-light)",
+                  marginBottom: "0.55rem",
+                }}
+              >
+                <ShieldCheck size={16} />
+                Live Intent Extraction &amp; Policy Preview ({preview.policyId})
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                  gap: "0.5rem",
+                  color: "var(--text-secondary)",
+                }}
+              >
+                <div>
+                  <strong>Intent:</strong> {preview.intent}
+                </div>
+                <div>
+                  <strong>Priority:</strong> {preview.priority}
+                </div>
+                <div>
+                  <strong>SLA Target:</strong> {preview.slaMinutes} min
+                </div>
+                <div>
+                  <strong>Department:</strong> {preview.department}
+                </div>
+                <div>
+                  <strong>Approver:</strong> {preview.approver}
+                </div>
+                <div>
+                  <strong>Escalation:</strong> {preview.escalation}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div style={{ display: "flex", gap: "0.85rem", marginTop: "1.4rem" }}>
             <button
               type="submit"
@@ -177,6 +239,7 @@ const SubmitRequest = () => {
               className="btn btn-primary"
               style={{ flex: 1, padding: "0.72rem" }}
             >
+              <Send size={15} />
               {loading ? "Submitting Escalation..." : "Submit Urgent Request"}
             </button>
             <button
@@ -184,7 +247,7 @@ const SubmitRequest = () => {
               onClick={() => navigate("/dashboard")}
               className="btn btn-outline"
             >
-              Cancel
+              <X size={15} /> Cancel
             </button>
           </div>
         </form>
