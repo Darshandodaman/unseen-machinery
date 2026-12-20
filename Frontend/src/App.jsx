@@ -11,6 +11,7 @@ import SubmitRequest from "./pages/SubmitRequest";
 import TrackRequests from "./pages/TrackRequests";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
+import PartnerHospitals from "./pages/PartnerHospitals";
 import Policies from "./pages/Policies";
 import RequestDetails from "./pages/RequestDetails";
 
@@ -79,6 +80,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Analytics />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/partners"
+            element={
+              <ProtectedRoute>
+                <PartnerHospitals />
               </ProtectedRoute>
             }
           />

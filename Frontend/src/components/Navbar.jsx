@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
@@ -37,33 +37,36 @@ const Navbar = () => {
       </Link>
 
       <div className="navbar-links">
-        <Link to="/" className="nav-link">Home</Link>
+        <NavLink to="/" end className="nav-link">Home</NavLink>
 
         {isLoggedIn ? (
           <>
             {role === "admin" ? (
               <>
-                <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                <Link to="/track" className="nav-link">Track Status</Link>
-                <Link to="/detection" className="nav-link">Stock &amp; Expiry</Link>
-                <Link to="/approvals" className="nav-link">Replies &amp; Mails</Link>
-                <Link to="/reminders" className="nav-link">Auto-Reminders</Link>
-                <Link to="/analytics" className="nav-link">Analytics</Link>
+                <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
+                <NavLink to="/track" className="nav-link">Track Status</NavLink>
+                <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
+                <NavLink to="/partners" className="nav-link">Partners</NavLink>
+                <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
+                <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
+                <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
               </>
             ) : role === "doctor" ? (
               <>
-                <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                <Link to="/track" className="nav-link">Track Status</Link>
-                <Link to="/approvals" className="nav-link">Replies &amp; Mails</Link>
-                <Link to="/reminders" className="nav-link">Incoming Alerts</Link>
-                <Link to="/analytics" className="nav-link">Analytics</Link>
+                <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
+                <NavLink to="/track" className="nav-link">Track Status</NavLink>
+                <NavLink to="/partners" className="nav-link">Partners</NavLink>
+                <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
+                <NavLink to="/reminders" className="nav-link">Incoming Alerts</NavLink>
+                <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
               </>
             ) : (
               <>
-                <Link to="/submit" className="nav-link">Report Delay</Link>
-                <Link to="/track" className="nav-link">Track Status</Link>
-                <Link to="/detection" className="nav-link">Stock &amp; Expiry</Link>
-                <Link to="/reminders" className="nav-link">Auto-Reminders</Link>
+                <NavLink to="/submit" className="nav-link">Report Delay</NavLink>
+                <NavLink to="/track" className="nav-link">Track Status</NavLink>
+                <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
+                <NavLink to="/partners" className="nav-link">Partners</NavLink>
+                <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
               </>
             )}
 
@@ -77,7 +80,7 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <Link to="/login" className="nav-link">Login</Link>
+            <NavLink to="/login" className="nav-link">Login</NavLink>
             <Link to="/register" className="btn btn-primary">
               Register
             </Link>
