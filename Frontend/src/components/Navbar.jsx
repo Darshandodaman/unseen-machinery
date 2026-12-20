@@ -48,6 +48,7 @@ const Navbar = () => {
                 <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
                 <NavLink to="/partners" className="nav-link">Partners</NavLink>
                 <NavLink to="/roster" className="nav-link">Roster</NavLink>
+                <NavLink to="/handover" className="nav-link">Handover</NavLink>
                 <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
                 <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
                 <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
@@ -58,6 +59,7 @@ const Navbar = () => {
                 <NavLink to="/track" className="nav-link">Track Status</NavLink>
                 <NavLink to="/partners" className="nav-link">Partners</NavLink>
                 <NavLink to="/roster" className="nav-link">Roster</NavLink>
+                <NavLink to="/handover" className="nav-link">Handover</NavLink>
                 <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
                 <NavLink to="/reminders" className="nav-link">Incoming Alerts</NavLink>
                 <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
@@ -69,6 +71,7 @@ const Navbar = () => {
                 <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
                 <NavLink to="/partners" className="nav-link">Partners</NavLink>
                 <NavLink to="/roster" className="nav-link">Roster</NavLink>
+                <NavLink to="/handover" className="nav-link">Handover</NavLink>
                 <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
               </>
             )}
