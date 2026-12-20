@@ -1,6 +1,28 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import {
+  Plus,
+  Home,
+  LayoutDashboard,
+  MapPin,
+  Pill,
+  Mail,
+  Bell,
+  Clock,
+  BarChart3,
+  AlertTriangle,
+  Wrench,
+  ChevronDown,
+  Monitor,
+  Building2,
+  Stethoscope,
+  ClipboardList,
+  ShieldCheck,
+  UserCheck,
+  LogIn,
+  LogOut,
+} from "lucide-react";
 
 const Navbar = () => {
   const { user, token, logout } = useAuth();
@@ -48,7 +70,9 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-brand">
-        <span className="brand-icon">✚</span>
+        <span className="brand-icon">
+          <Plus size={18} strokeWidth={2.8} />
+        </span>
         <span className="brand-text">The Unseen Machinery</span>
         <span className="brand-tag">
           {isLoggedIn
@@ -62,33 +86,65 @@ const Navbar = () => {
       </Link>
 
       <div className="navbar-links">
-        <NavLink to="/" end className="nav-link">🏠 Home</NavLink>
+        <NavLink to="/" end className="nav-link">
+          <Home size={15} /> Home
+        </NavLink>
 
         {isLoggedIn ? (
           <>
             {role === "admin" ? (
               <>
-                <NavLink to="/dashboard" className="nav-link">📊 Dashboard</NavLink>
-                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
-                <NavLink to="/detection" className="nav-link">💊 Stock</NavLink>
-                <NavLink to="/approvals" className="nav-link">📬 Replies</NavLink>
-                <NavLink to="/reminders" className="nav-link">⏰ Reminders</NavLink>
-                <NavLink to="/analytics" className="nav-link">📈 Analytics</NavLink>
+                <NavLink to="/dashboard" className="nav-link">
+                  <LayoutDashboard size={15} /> Dashboard
+                </NavLink>
+                <NavLink to="/track" className="nav-link">
+                  <MapPin size={15} /> Track
+                </NavLink>
+                <NavLink to="/detection" className="nav-link">
+                  <Pill size={15} /> Stock
+                </NavLink>
+                <NavLink to="/approvals" className="nav-link">
+                  <Mail size={15} /> Replies
+                </NavLink>
+                <NavLink to="/reminders" className="nav-link">
+                  <Clock size={15} /> Reminders
+                </NavLink>
+                <NavLink to="/analytics" className="nav-link">
+                  <BarChart3 size={15} /> Analytics
+                </NavLink>
               </>
             ) : role === "doctor" ? (
               <>
-                <NavLink to="/dashboard" className="nav-link">📊 Dashboard</NavLink>
-                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
-                <NavLink to="/approvals" className="nav-link">📬 Replies</NavLink>
-                <NavLink to="/reminders" className="nav-link">🔔 Alerts</NavLink>
-                <NavLink to="/analytics" className="nav-link">📈 Analytics</NavLink>
+                <NavLink to="/dashboard" className="nav-link">
+                  <LayoutDashboard size={15} /> Dashboard
+                </NavLink>
+                <NavLink to="/track" className="nav-link">
+                  <MapPin size={15} /> Track
+                </NavLink>
+                <NavLink to="/approvals" className="nav-link">
+                  <Mail size={15} /> Replies
+                </NavLink>
+                <NavLink to="/reminders" className="nav-link">
+                  <Bell size={15} /> Alerts
+                </NavLink>
+                <NavLink to="/analytics" className="nav-link">
+                  <BarChart3 size={15} /> Analytics
+                </NavLink>
               </>
             ) : (
               <>
-                <NavLink to="/submit" className="nav-link">🚨 Report Delay</NavLink>
-                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
-                <NavLink to="/detection" className="nav-link">💊 Stock</NavLink>
-                <NavLink to="/reminders" className="nav-link">⏰ Reminders</NavLink>
+                <NavLink to="/submit" className="nav-link">
+                  <AlertTriangle size={15} /> Report Delay
+                </NavLink>
+                <NavLink to="/track" className="nav-link">
+                  <MapPin size={15} /> Track
+                </NavLink>
+                <NavLink to="/detection" className="nav-link">
+                  <Pill size={15} /> Stock
+                </NavLink>
+                <NavLink to="/reminders" className="nav-link">
+                  <Clock size={15} /> Reminders
+                </NavLink>
               </>
             )}
 
@@ -106,7 +162,7 @@ const Navbar = () => {
                   fontSize: "0.875rem",
                 }}
               >
-                🛠️ Operations <span style={{ fontSize: "0.7rem" }}>▾</span>
+                <Wrench size={15} /> Operations <ChevronDown size={14} />
               </button>
 
               {opsOpen && (
@@ -128,32 +184,43 @@ const Navbar = () => {
                   }}
                 >
                   <NavLink to="/equipment" className="nav-link">
-                    🖥️ Equipment Log
+                    <Monitor size={15} /> Equipment Log
                   </NavLink>
                   <NavLink to="/partners" className="nav-link">
-                    🏥 Partner Hospitals
+                    <Building2 size={15} /> Partner Hospitals
                   </NavLink>
                   <NavLink to="/roster" className="nav-link">
-                    🩺 Doctor Roster
+                    <Stethoscope size={15} /> Doctor Roster
                   </NavLink>
                   <NavLink to="/handover" className="nav-link">
-                    📋 Shift Handover
+                    <ClipboardList size={15} /> Shift Handover
                   </NavLink>
                 </div>
               )}
             </div>
 
-            <span className="nav-user">
-              {role === "admin" ? "🔐 " : role === "doctor" ? "🩺 " : "👩‍⚕️ "}
+            <span
+              className="nav-user"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+            >
+              {role === "admin" ? (
+                <ShieldCheck size={14} />
+              ) : role === "doctor" ? (
+                <Stethoscope size={14} />
+              ) : (
+                <UserCheck size={14} />
+              )}
               {displayName}
             </span>
             <button onClick={handleLogout} className="btn btn-danger">
-              Logout
+              <LogOut size={15} /> Logout
             </button>
           </>
         ) : (
           <>
-            <NavLink to="/login" className="nav-link">🔑 Login</NavLink>
+            <NavLink to="/login" className="nav-link">
+              <LogIn size={15} /> Login
+            </NavLink>
             <Link to="/register" className="btn btn-primary">
               Register
             </Link>
