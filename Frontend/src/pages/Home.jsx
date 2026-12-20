@@ -1,124 +1,140 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import {
+  Stethoscope,
+  Pill,
+  FileText,
+  BellRing,
+  ShieldAlert,
+  ArrowRight,
+} from "lucide-react";
+
+const PROBLEMS = [
+  {
+    id: 1,
+    className: "orbit-item-1",
+    title: "Equipment Shortages",
+    desc: "Instantly detects missing or unavailable ventilators, oxygen units, and monitors before an emergency patient arrives.",
+    Icon: Stethoscope,
+  },
+  {
+    id: 2,
+    className: "orbit-item-2",
+    title: "Medicine & Expiry Tracking",
+    desc: "Flags low-stock life-saving drugs and medicines nearing expiry so replacements are ordered automatically.",
+    Icon: Pill,
+  },
+  {
+    id: 3,
+    className: "orbit-item-3",
+    title: "Delayed Lab Reports",
+    desc: "Monitors pending scan and blood reports and chases bottlenecks blocking urgent treatment decisions.",
+    Icon: FileText,
+  },
+  {
+    id: 4,
+    className: "orbit-item-4",
+    title: "Persistent Auto-Reminders",
+    desc: "Reminds doctors, attenders, and pending mail threads every few hours or days until confirmed complete.",
+    Icon: BellRing,
+  },
+];
 
 const Home = () => {
-  const { token } = useAuth();
-
   return (
     <div className="page-container">
       {/* Hero Section */}
-      <section
+      <div
+        className="panel"
         style={{
+          padding: "3.5rem 2rem",
           textAlign: "center",
-          padding: "4rem 1.5rem 3.2rem",
-          background:
-            "radial-gradient(circle at top, rgba(14, 165, 233, 0.16), transparent 60%)",
-          borderRadius: "20px",
-          border: "1px solid var(--border)",
-          marginBottom: "2.5rem",
+          marginBottom: "2rem",
         }}
       >
-        <span className="auth-badge">Zero-Delay Healthcare Operations</span>
+        <span className="auth-badge" style={{ marginBottom: "1rem" }}>
+          Zero-Delay Healthcare Operations
+        </span>
         <h1
           style={{
-            fontSize: "2.6rem",
+            fontSize: "clamp(1.9rem, 4vw, 2.75rem)",
             fontWeight: 800,
+            letterSpacing: "-0.03em",
             lineHeight: 1.2,
-            marginBottom: "1rem",
             maxWidth: "820px",
-            marginLeft: "auto",
-            marginRight: "auto",
+            margin: "0 auto 1rem",
+            color: "var(--text-main)",
           }}
         >
           In Other Sectors, Delay Costs Money.{" "}
-          <span
-            style={{
-              background: "linear-gradient(90deg, #38bdf8, #2dd4bf)",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
+          <span style={{ color: "var(--primary)" }}>
             In Medical Care, Life Is the Cost.
           </span>
         </h1>
         <p
           style={{
             color: "var(--text-muted)",
-            fontSize: "1.05rem",
-            maxWidth: "680px",
+            fontSize: "1.02rem",
+            maxWidth: "660px",
             margin: "0 auto 2rem",
           }}
         >
-          The Unseen Machinery automatically detects low medical stocks,
-          expiring supplies, and delayed tasks—and keeps reminding doctors,
-          attenders, and suppliers until the work is confirmed complete.
+          The Unseen Machinery automatically detects low medical stocks, expiring
+          supplies, and delayed tasks—and keeps reminding doctors, attenders, and
+          suppliers until the work is confirmed complete.
         </p>
-
         <div
           style={{
             display: "flex",
-            gap: "1rem",
             justifyContent: "center",
+            gap: "0.85rem",
             flexWrap: "wrap",
           }}
         >
-          {token ? (
-            <>
-              <Link to="/dashboard" className="btn btn-primary" style={{ padding: "0.75rem 1.5rem" }}>
-                Open Command Center
-              </Link>
-              <Link to="/detection" className="btn btn-outline" style={{ padding: "0.75rem 1.5rem" }}>
-                Check Stock &amp; Expiry
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/register" className="btn btn-primary" style={{ padding: "0.75rem 1.6rem" }}>
-                Register Hospital Staff
-              </Link>
-              <Link to="/login" className="btn btn-outline" style={{ padding: "0.75rem 1.6rem" }}>
-                Staff Login
-              </Link>
-            </>
-          )}
-        </div>
-      </section>
-
-      {/* Core Problem Grid */}
-      <h2 className="section-title" style={{ textAlign: "center", marginBottom: "1.2rem" }}>
-        Problems We Prevent Before Emergencies Strike
-      </h2>
-      <div className="actions-grid">
-        <div className="action-card">
-          <h3>🩺 Equipment Shortages</h3>
-          <p>
-            Instantly detects missing or unavailable ventilators, oxygen units,
-            and monitors before an emergency patient arrives.
-          </p>
-        </div>
-        <div className="action-card">
-          <h3>💊 Medicine &amp; Expiry Tracking</h3>
-          <p>
-            Flags low-stock life-saving drugs and medicines nearing expiry so
-            replacements are ordered automatically.
-          </p>
-        </div>
-        <div className="action-card">
-          <h3>📄 Delayed Lab Reports</h3>
-          <p>
-            Monitors pending scan and blood reports and chases bottlenecks
-            blocking urgent treatment decisions.
-          </p>
-        </div>
-        <div className="action-card">
-          <h3>🔔 Persistent Auto-Reminders</h3>
-          <p>
-            Reminds doctors, attenders, and pending mail threads every few hours
-            or days until you confirm the work is completed.
-          </p>
+          <Link to="/register" className="btn btn-primary">
+            Register Hospital Staff <ArrowRight size={16} />
+          </Link>
+          <Link to="/login" className="btn btn-outline">
+            Staff Login
+          </Link>
         </div>
       </div>
+
+      {/* Circular Orbit Section */}
+      <section className="orbit-section">
+        <h2
+          className="section-title"
+          style={{ textAlign: "center", fontSize: "1.35rem", marginBottom: "0.35rem" }}
+        >
+          Problems We Prevent Before Emergencies Strike
+        </h2>
+        <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", textAlign: "center" }}>
+          Hover over any card to pause the orbit and read details
+        </p>
+
+        <div className="orbit-stage">
+          <div className="orbit-track" />
+          <div className="orbit-center">
+            <ShieldAlert size={28} style={{ marginBottom: "0.45rem" }} />
+            <span>Zero-Delay MedOps Core</span>
+          </div>
+
+          <div className="orbit-ring">
+            {PROBLEMS.map(({ id, className, title, desc, Icon }) => (
+              <div key={id} className={`orbit-item ${className}`}>
+                <div className="orbit-card-inner">
+                  <div className="orbit-card-header">
+                    <span className="orbit-icon-badge">
+                      <Icon size={16} />
+                    </span>
+                    <span>{title}</span>
+                  </div>
+                  <p>{desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
