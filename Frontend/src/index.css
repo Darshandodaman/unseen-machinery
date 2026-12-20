@@ -87,6 +87,7 @@ a {
   align-items: center;
   gap: 1.25rem;
   font-size: 0.9rem;
+  flex-wrap: wrap;
 }
 
 .nav-link {
@@ -439,7 +440,7 @@ a {
   font-size: 0.86rem;
 }
 
-/* Delay Feed Table */
+/* Tables & Panels */
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
