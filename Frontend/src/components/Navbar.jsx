@@ -19,13 +19,13 @@ const Navbar = () => {
       </Link>
 
       <div className="navbar-links">
+        <Link to="/" className="nav-link">Home</Link>
         {token ? (
           <>
-            <Link to="/dashboard" className="nav-link">Command Center</Link>
+            <Link to="/dashboard" className="nav-link">Dashboard</Link>
+            <Link to="/detection" className="nav-link">Stock &amp; Expiry</Link>
+            <Link to="/reminders" className="nav-link">Auto-Reminders</Link>
             <Link to="/submit" className="nav-link">Report Delay</Link>
-            <Link to="/approvals" className="nav-link">Escalations</Link>
-            <Link to="/policies" className="nav-link">SLA Policies</Link>
-            <Link to="/analytics" className="nav-link">Analytics</Link>
             <span className="nav-user">{user?.name || user?.email}</span>
             <button onClick={handleLogout} className="btn btn-danger">
               Logout
@@ -35,7 +35,7 @@ const Navbar = () => {
           <>
             <Link to="/login" className="nav-link">Login</Link>
             <Link to="/register" className="btn btn-primary">
-              Register Hospital Staff
+              Register
             </Link>
           </>
         )}
