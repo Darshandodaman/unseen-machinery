@@ -62,33 +62,33 @@ const Navbar = () => {
       </Link>
 
       <div className="navbar-links">
-        <NavLink to="/" end className="nav-link">Home</NavLink>
+        <NavLink to="/" end className="nav-link">🏠 Home</NavLink>
 
         {isLoggedIn ? (
           <>
             {role === "admin" ? (
               <>
-                <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
-                <NavLink to="/track" className="nav-link">Track Status</NavLink>
-                <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
-                <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
-                <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
-                <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
+                <NavLink to="/dashboard" className="nav-link">📊 Dashboard</NavLink>
+                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
+                <NavLink to="/detection" className="nav-link">💊 Stock</NavLink>
+                <NavLink to="/approvals" className="nav-link">📬 Replies</NavLink>
+                <NavLink to="/reminders" className="nav-link">⏰ Reminders</NavLink>
+                <NavLink to="/analytics" className="nav-link">📈 Analytics</NavLink>
               </>
             ) : role === "doctor" ? (
               <>
-                <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink>
-                <NavLink to="/track" className="nav-link">Track Status</NavLink>
-                <NavLink to="/approvals" className="nav-link">Replies &amp; Mails</NavLink>
-                <NavLink to="/reminders" className="nav-link">Incoming Alerts</NavLink>
-                <NavLink to="/analytics" className="nav-link">Analytics</NavLink>
+                <NavLink to="/dashboard" className="nav-link">📊 Dashboard</NavLink>
+                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
+                <NavLink to="/approvals" className="nav-link">📬 Replies</NavLink>
+                <NavLink to="/reminders" className="nav-link">🔔 Alerts</NavLink>
+                <NavLink to="/analytics" className="nav-link">📈 Analytics</NavLink>
               </>
             ) : (
               <>
-                <NavLink to="/submit" className="nav-link">Report Delay</NavLink>
-                <NavLink to="/track" className="nav-link">Track Status</NavLink>
-                <NavLink to="/detection" className="nav-link">Stock &amp; Expiry</NavLink>
-                <NavLink to="/reminders" className="nav-link">Auto-Reminders</NavLink>
+                <NavLink to="/submit" className="nav-link">🚨 Report Delay</NavLink>
+                <NavLink to="/track" className="nav-link">📍 Track</NavLink>
+                <NavLink to="/detection" className="nav-link">💊 Stock</NavLink>
+                <NavLink to="/reminders" className="nav-link">⏰ Reminders</NavLink>
               </>
             )}
 
@@ -99,17 +99,14 @@ const Navbar = () => {
                 onClick={() => setOpsOpen((prev) => !prev)}
                 className={`nav-link ${isOpsActive ? "active" : ""}`}
                 style={{
-                  background: isOpsActive ? "rgba(37, 99, 235, 0.2)" : "transparent",
+                  background: isOpsActive ? "#eff6ff" : "transparent",
                   border: "none",
                   cursor: "pointer",
                   fontFamily: "inherit",
                   fontSize: "0.875rem",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.3rem",
                 }}
               >
-                Operations <span style={{ fontSize: "0.7rem" }}>▾</span>
+                🛠️ Operations <span style={{ fontSize: "0.7rem" }}>▾</span>
               </button>
 
               {opsOpen && (
@@ -118,12 +115,12 @@ const Navbar = () => {
                     position: "absolute",
                     top: "calc(100% + 0.45rem)",
                     right: 0,
-                    minWidth: "200px",
+                    minWidth: "210px",
                     background: "var(--bg-card)",
                     border: "1px solid var(--border)",
                     borderRadius: "10px",
                     padding: "0.4rem",
-                    boxShadow: "0 16px 36px rgba(0, 0, 0, 0.55)",
+                    boxShadow: "0 14px 32px rgba(15, 23, 42, 0.14)",
                     zIndex: 100,
                     display: "flex",
                     flexDirection: "column",
@@ -131,16 +128,16 @@ const Navbar = () => {
                   }}
                 >
                   <NavLink to="/equipment" className="nav-link">
-                    Equipment Log
+                    🖥️ Equipment Log
                   </NavLink>
                   <NavLink to="/partners" className="nav-link">
-                    Partner Hospitals
+                    🏥 Partner Hospitals
                   </NavLink>
                   <NavLink to="/roster" className="nav-link">
-                    Doctor Roster
+                    🩺 Doctor Roster
                   </NavLink>
                   <NavLink to="/handover" className="nav-link">
-                    Shift Handover
+                    📋 Shift Handover
                   </NavLink>
                 </div>
               )}
@@ -156,7 +153,7 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <NavLink to="/login" className="nav-link">Login</NavLink>
+            <NavLink to="/login" className="nav-link">🔑 Login</NavLink>
             <Link to="/register" className="btn btn-primary">
               Register
             </Link>
