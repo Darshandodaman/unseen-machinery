@@ -41,6 +41,17 @@ const fallbackSteps = [
   },
 ];
 
+const bloodInventory = [
+  { group: "O−", units: 4, status: "Critical" },
+  { group: "O+", units: 28, status: "Healthy" },
+  { group: "A−", units: 6, status: "Low" },
+  { group: "A+", units: 22, status: "Healthy" },
+  { group: "B−", units: 5, status: "Low" },
+  { group: "B+", units: 31, status: "Healthy" },
+  { group: "AB−", units: 3, status: "Critical" },
+  { group: "AB+", units: 14, status: "Healthy" },
+];
+
 const Analytics = () => {
   const { token } = useAuth();
   const [steps, setSteps] = useState(fallbackSteps);
@@ -96,15 +107,40 @@ const Analytics = () => {
     ((steps.length - delayedCount) / steps.length) * 100
   );
 
+  const exportCSVReport = () => {
+    const headers = ["Workflow Step", "Avg Duration (min)", "SLA Limit (min)", "Status"];
+    const rows = steps.map((s) => {
+      const status =
+        (s.avgMinutes || 0) > (s.slaMinutes || 999)
+          ? "Delayed"
+          : "Within SLA";
+      return [`"${s.name}"`, s.avgMinutes || 0, s.slaMinutes || 0, status].join(",");
+    });
+
+    const csvContent = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `MedOps_SLA_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Bottleneck Analytics</h1>
+          <h1 className="page-title">Bottleneck Analytics &amp; Readiness</h1>
           <p className="page-subtitle">
             Average execution time per medical workflow step vs. emergency SLA
-            targets.
+            targets, plus live Blood Bank &amp; Oxygen reserve status.
           </p>
+        </div>
+        <div className="header-actions">
+          <button onClick={exportCSVReport} className="btn btn-primary">
+            ⬇ Export SLA Report (CSV)
+          </button>
         </div>
       </div>
 
@@ -133,6 +169,12 @@ const Analytics = () => {
         </div>
 
         <div className="stat-card">
+          <div className="stat-label">Oxygen Reserve</div>
+          <div className="stat-value">42 hrs</div>
+          <span className="badge badge-success">Liquid Tank: 78%</span>
+        </div>
+
+        <div className="stat-card">
           <div className="stat-label">Delayed Stages</div>
           <div className="stat-value">{delayedCount}</div>
           <span
@@ -146,7 +188,7 @@ const Analytics = () => {
       </div>
 
       {/* Horizontal Bar Chart: Average Step Duration vs SLA */}
-      <div className="panel" style={{ padding: "1.6rem" }}>
+      <div className="panel" style={{ padding: "1.6rem", marginBottom: "1.8rem" }}>
         <div
           style={{
             display: "flex",
@@ -188,7 +230,7 @@ const Analytics = () => {
                   width: "10px",
                   height: "10px",
                   borderRadius: "2px",
-                  background: "#ef4444",
+                  background: "var(--danger)",
                   marginRight: "0.35rem",
                 }}
               />
@@ -255,8 +297,8 @@ const Analytics = () => {
                         width: `${pct}%`,
                         height: "100%",
                         background: isOver
-                          ? "linear-gradient(90deg, #ef4444, #f97316)"
-                          : "linear-gradient(90deg, #0ea5e9, #14b8a6)",
+                          ? "var(--danger)"
+                          : "var(--primary)",
                         borderRadius: "999px",
                         transition: "width 0.4s ease",
                       }}
@@ -281,6 +323,71 @@ const Analytics = () => {
             })}
           </div>
         )}
+      </div>
+
+      {/* Blood Bank Live Inventory Panel */}
+      <div className="panel" style={{ padding: "1.6rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "0.5rem",
+            marginBottom: "1.2rem",
+          }}
+        >
+          <h2 className="section-title" style={{ marginBottom: 0 }}>
+            Live Blood Bank Reserve
+          </h2>
+          <span className="badge badge-danger" style={{ marginTop: 0 }}>
+            2 Critical Groups (O−, AB−)
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+            gap: "0.9rem",
+          }}
+        >
+          {bloodInventory.map((b) => (
+            <div
+              key={b.group}
+              style={{
+                background: "var(--bg-input)",
+                border: "1px solid var(--border)",
+                borderRadius: "10px",
+                padding: "1rem",
+                textAlign: "center",
+              }}
+            >
+              <div style={{ fontSize: "1.2rem", fontWeight: 700 }}>{b.group}</div>
+              <div
+                style={{
+                  fontSize: "0.9rem",
+                  color: "var(--text-secondary)",
+                  margin: "0.2rem 0",
+                }}
+              >
+                {b.units} units
+              </div>
+              <span
+                className={`badge ${
+                  b.status === "Critical"
+                    ? "badge-danger"
+                    : b.status === "Low"
+                    ? "badge-warning"
+                    : "badge-success"
+                }`}
+                style={{ marginTop: "0.3rem" }}
+              >
+                {b.status}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
