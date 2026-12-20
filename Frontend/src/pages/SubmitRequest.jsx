@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://unseen-machinery.onrender.com/api";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://unseen-machinery.onrender.com/api";
 
 const SubmitRequest = () => {
   const { token } = useAuth();
@@ -24,10 +25,14 @@ const SubmitRequest = () => {
     setSuccess("");
     setLoading(true);
 
+    const formattedText = `[${priority}] ${category} - ${title} | Department: ${department} | Details: ${description}`;
+
     try {
       await axios.post(
         `${API_URL}/requests`,
         {
+          text: formattedText,
+          requestText: formattedText,
           title,
           category,
           department,
@@ -41,7 +46,9 @@ const SubmitRequest = () => {
         }
       );
 
-      setSuccess("Delay report submitted successfully. Escalation engine notified.");
+      setSuccess(
+        "Delay report submitted successfully. Escalation engine notified."
+      );
       setTitle("");
       setDescription("");
       setTimeout(() => navigate("/dashboard"), 1200);
@@ -61,7 +68,8 @@ const SubmitRequest = () => {
         <div>
           <h1 className="page-title">Report Delay / Urgent Request</h1>
           <p className="page-subtitle">
-            Flag missing medical equipment, delayed medicines, stalled lab reports, or unavailable doctors for immediate escalation.
+            Flag missing medical equipment, delayed medicines, stalled lab
+            reports, or unavailable doctors for immediate escalation.
           </p>
         </div>
       </div>
@@ -114,7 +122,9 @@ const SubmitRequest = () => {
                 <option value="Medical Equipment">Medical Equipment</option>
                 <option value="Medicines">Medicines / Pharmacy</option>
                 <option value="Lab Reports">Lab &amp; Scan Reports</option>
-                <option value="Doctor / Staff">Doctor / Staff Unavailable</option>
+                <option value="Doctor / Staff">
+                  Doctor / Staff Unavailable
+                </option>
               </select>
             </div>
 
@@ -145,7 +155,9 @@ const SubmitRequest = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Situation Details &amp; Patient Impact</label>
+            <label className="form-label">
+              Situation Details &amp; Patient Impact
+            </label>
             <textarea
               className="form-input"
               rows={4}
