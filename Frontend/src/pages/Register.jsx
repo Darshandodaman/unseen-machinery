@@ -2,9 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+const ADMIN_EMAIL = "test@gmail.com";
+
 const Register = () => {
   const { register, loading } = useAuth();
   const navigate = useNavigate();
+
+  const [role, setRole] = useState("user"); // "user" | "doctor"
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,9 +17,18 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (cleanEmail === ADMIN_EMAIL) {
+      setError("This email is reserved for the Admin account.");
+      return;
+    }
+
     try {
-      await register({ name, email, password });
-      navigate("/dashboard");
+      await register({ name, email: cleanEmail, password, role });
+      localStorage.setItem("medops_role", role);
+      navigate(role === "doctor" ? "/dashboard" : "/submit");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     }
@@ -24,11 +37,33 @@ const Register = () => {
   return (
     <div className="auth-wrapper">
       <div className="auth-card">
-        <span className="auth-badge">Zero-Delay Patient Care</span>
-        <h2 className="auth-title">Create Staff Account</h2>
+        <span className="auth-badge">Create MedOps Account</span>
+        <h2 className="auth-title">
+          {role === "doctor" ? "Doctor Registration" : "User / Nurse Registration"}
+        </h2>
         <p className="auth-subtitle">
-          Join the real-time hospital supply, lab, and staff coordination network.
+          Choose your role to get the right dashboard and notifications.
         </p>
+
+        {/* Role Selector Tabs (Admin intentionally excluded) */}
+        <div style={{ display: "flex", gap: "0.6rem", marginBottom: "1.3rem" }}>
+          <button
+            type="button"
+            onClick={() => setRole("user")}
+            className={role === "user" ? "btn btn-primary" : "btn btn-outline"}
+            style={{ flex: 1, fontSize: "0.84rem" }}
+          >
+            👩‍⚕️ User / Nurse
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole("doctor")}
+            className={role === "doctor" ? "btn btn-primary" : "btn btn-outline"}
+            style={{ flex: 1, fontSize: "0.84rem" }}
+          >
+            🩺 Doctor
+          </button>
+        </div>
 
         {error && <div className="alert-error">{error}</div>}
 
@@ -38,18 +73,18 @@ const Register = () => {
             <input
               type="text"
               className="form-input"
-              placeholder="Dr. Ananya Rao"
+              placeholder={role === "doctor" ? "Dr. Ananya Rao" : "Sister Priya / Staff"}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Hospital Email</label>
+            <label className="form-label">Email Address</label>
             <input
               type="email"
               className="form-input"
-              placeholder="ananya@hospital.org"
+              placeholder={role === "doctor" ? "doctor@hospital.org" : "user@hospital.org"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -71,7 +106,7 @@ const Register = () => {
             disabled={loading}
             className="btn btn-primary btn-full"
           >
-            {loading ? "Creating account..." : "Register"}
+            {loading ? "Creating account..." : `Register as ${role === "doctor" ? "Doctor" : "User"}`}
           </button>
         </form>
 
