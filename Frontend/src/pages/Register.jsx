@@ -26,8 +26,10 @@ const Register = () => {
     }
 
     try {
-      await register({ name, email: cleanEmail, password, role });
+      // Do NOT send `role` to backend so Mongoose enum validation passes
+      await register({ name, email: cleanEmail, password });
       localStorage.setItem("medops_role", role);
+      localStorage.removeItem("medops_admin_user");
       navigate(role === "doctor" ? "/dashboard" : "/submit");
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
@@ -106,7 +108,9 @@ const Register = () => {
             disabled={loading}
             className="btn btn-primary btn-full"
           >
-            {loading ? "Creating account..." : `Register as ${role === "doctor" ? "Doctor" : "User"}`}
+            {loading
+              ? "Creating account..."
+              : `Register as ${role === "doctor" ? "Doctor" : "User"}`}
           </button>
         </form>
 
