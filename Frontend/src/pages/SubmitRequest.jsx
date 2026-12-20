@@ -1,136 +1,183 @@
-import { useState } from 'react';
-import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
-import { Sparkles, Send, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { useAuth } from "../context/AuthContext";
 
-export default function SubmitRequest() {
-  const { user } = useAuth();
-  const [rawInput, setRawInput] = useState('');
+const API_URL = import.meta.env.VITE_API_URL || "https://unseen-machinery.onrender.com/api";
+
+const SubmitRequest = () => {
+  const { token } = useAuth();
+  const navigate = useNavigate();
+
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Medical Equipment");
+  const [department, setDepartment] = useState("ICU Ward");
+  const [priority, setPriority] = useState("Critical");
+  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
+    setSuccess("");
     setLoading(true);
+
     try {
-      const { data } = await api.post('/requests', {
-        rawInput,
-        requesterName: user?.name || 'Employee',
-      });
-      setResult(data);
-      setRawInput('');
+      await axios.post(
+        `${API_URL}/requests`,
+        {
+          title,
+          category,
+          department,
+          priority,
+          description,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setSuccess("Delay report submitted successfully. Escalation engine notified.");
+      setTitle("");
+      setDescription("");
+      setTimeout(() => navigate("/dashboard"), 1200);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to submit request.');
+      setError(
+        err.response?.data?.message ||
+          "Could not submit request. Check your backend /api/requests route or Console."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">New AI Workflow Request</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Describe what you need in plain English. The AI Orchestrator will parse it, evaluate policies, and route approvals automatically.
-        </p>
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Report Delay / Urgent Request</h1>
+          <p className="page-subtitle">
+            Flag missing medical equipment, delayed medicines, stalled lab reports, or unavailable doctors for immediate escalation.
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
-        {error && (
-          <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>
+      <div className="auth-card" style={{ maxWidth: "680px", margin: "0 auto" }}>
+        {error && <div className="alert-error">{error}</div>}
+        {success && (
+          <div
+            style={{
+              background: "var(--success-bg)",
+              border: "1px solid rgba(16, 185, 129, 0.4)",
+              color: "#6ee7b7",
+              padding: "0.7rem 0.95rem",
+              borderRadius: "8px",
+              fontSize: "0.88rem",
+              marginBottom: "1.15rem",
+            }}
+          >
+            {success}
+          </div>
         )}
 
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Describe your request</label>
-          <textarea
-            rows={4}
-            required
-            value={rawInput}
-            onChange={(e) => setRawInput(e.target.value)}
-            placeholder="e.g., Urgent: Need 3 laptops from QuickTech Supplies for Engineering worth $6,500 for the new hires."
-            className="w-full p-3.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="form-label">Request / Resource Title</label>
+            <input
+              type="text"
+              className="form-input"
+              placeholder="e.g., Portable Ventilator Needed — ICU Bed 3"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-500 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-            Tip: Mention cost ($), vendor name, and department for best results.
-          </span>
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition disabled:opacity-50 cursor-pointer"
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+              gap: "1rem",
+            }}
           >
-            <Send className="w-4 h-4" />
-            {loading ? 'Processing...' : 'Launch Workflow'}
-          </button>
-        </div>
-      </form>
-
-      {result && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="font-bold text-slate-900 text-lg">Workflow Created: {result.requestId}</h2>
-              <p className="text-xs text-slate-500">Status: {result.overallStatus.replace('_', ' ')}</p>
+            <div className="form-group">
+              <label className="form-label">Bottleneck Category</label>
+              <select
+                className="form-input"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="Medical Equipment">Medical Equipment</option>
+                <option value="Medicines">Medicines / Pharmacy</option>
+                <option value="Lab Reports">Lab &amp; Scan Reports</option>
+                <option value="Doctor / Staff">Doctor / Staff Unavailable</option>
+              </select>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">
-              {result.policyEvaluation?.matchedPolicies?.length || 0} Policies Triggered
-            </span>
+
+            <div className="form-group">
+              <label className="form-label">Department / Ward</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="e.g., Emergency, ICU, Pediatrics"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Priority Level</label>
+              <select
+                className="form-input"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
+                <option value="Critical">Critical (Life-Threatening)</option>
+                <option value="Urgent">Urgent (High Delay Risk)</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-            <div className="p-3 bg-slate-50 rounded-lg">
-              <p className="text-xs text-slate-500">Vendor</p>
-              <p className="font-medium">{result.extractedIntent?.vendorName}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-lg">
-              <p className="text-xs text-slate-500">Est. Cost</p>
-              <p className="font-medium">${(result.extractedIntent?.estimatedCost || 0).toLocaleString()}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-lg">
-              <p className="text-xs text-slate-500">Department</p>
-              <p className="font-medium">{result.extractedIntent?.department}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-lg">
-              <p className="text-xs text-slate-500">Urgency</p>
-              <p className="font-medium">{result.extractedIntent?.urgency}</p>
-            </div>
+          <div className="form-group">
+            <label className="form-label">Situation Details &amp; Patient Impact</label>
+            <textarea
+              className="form-input"
+              rows={4}
+              placeholder="Describe how long the delay has been, what equipment/medicine/doctor is needed, and any backup required..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+              style={{ resize: "vertical" }}
+            />
           </div>
 
-          <div>
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Generated Workflow Steps</h3>
-            <div className="space-y-2.5">
-              {result.steps?.map((step) => (
-                <div key={step.stepNumber} className="flex items-start gap-3 p-3.5 rounded-lg border border-slate-200">
-                  {step.status === 'COMPLETED' ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  ) : step.status === 'IN_PROGRESS' ? (
-                    <Clock className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertTriangle className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
-                  )}
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium text-sm text-slate-900">
-                        {step.stepNumber}. {step.name}
-                      </p>
-                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">{step.status}</span>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">{step.explanation}</p>
-                    <p className="text-xs text-indigo-600 mt-1">
-                      Assigned: {step.assignedRole} • Policy: {step.triggeredByPolicy}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div style={{ display: "flex", gap: "0.85rem", marginTop: "1.4rem" }}>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary"
+              style={{ flex: 1, padding: "0.72rem" }}
+            >
+              {loading ? "Submitting Escalation..." : "Submit Urgent Request"}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard")}
+              className="btn btn-outline"
+            >
+              Cancel
+            </button>
           </div>
-        </div>
-      )}
+        </form>
+      </div>
     </div>
   );
-}
+};
+
+export default SubmitRequest;
