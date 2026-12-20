@@ -8,6 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import StockDetection from "./pages/StockDetection";
 import Reminders from "./pages/Reminders";
 import SubmitRequest from "./pages/SubmitRequest";
+import TrackRequests from "./pages/TrackRequests";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
 import Policies from "./pages/Policies";
@@ -53,6 +54,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <SubmitRequest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/track"
+          element={
+            <ProtectedRoute>
+              <TrackRequests />
             </ProtectedRoute>
           }
         />

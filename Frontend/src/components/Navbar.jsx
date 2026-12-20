@@ -44,6 +44,7 @@ const Navbar = () => {
             {role === "admin" ? (
               <>
                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
+                <Link to="/track" className="nav-link">Track Status</Link>
                 <Link to="/detection" className="nav-link">Stock &amp; Expiry</Link>
                 <Link to="/approvals" className="nav-link">Replies &amp; Mails</Link>
                 <Link to="/reminders" className="nav-link">Auto-Reminders</Link>
@@ -52,6 +53,7 @@ const Navbar = () => {
             ) : role === "doctor" ? (
               <>
                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
+                <Link to="/track" className="nav-link">Track Status</Link>
                 <Link to="/approvals" className="nav-link">Replies &amp; Mails</Link>
                 <Link to="/reminders" className="nav-link">Incoming Alerts</Link>
                 <Link to="/analytics" className="nav-link">Analytics</Link>
@@ -59,6 +61,7 @@ const Navbar = () => {
             ) : (
               <>
                 <Link to="/submit" className="nav-link">Report Delay</Link>
+                <Link to="/track" className="nav-link">Track Status</Link>
                 <Link to="/detection" className="nav-link">Stock &amp; Expiry</Link>
                 <Link to="/reminders" className="nav-link">Auto-Reminders</Link>
               </>
