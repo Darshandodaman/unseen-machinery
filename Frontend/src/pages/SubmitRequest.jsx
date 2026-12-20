@@ -7,7 +7,7 @@ const API_URL =
   import.meta.env.VITE_API_URL || "https://unseen-machinery.onrender.com/api";
 
 const SubmitRequest = () => {
-  const { token } = useAuth();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
@@ -25,14 +25,15 @@ const SubmitRequest = () => {
     setSuccess("");
     setLoading(true);
 
-    const formattedText = `[${priority}] ${category} - ${title} | Department: ${department} | Details: ${description}`;
+    const rawInput = `[${priority}] ${category} - ${title} | Department: ${department} | Details: ${description}`;
+    const requesterName = user?.name || user?.email || "Hospital Staff";
 
     try {
       await axios.post(
         `${API_URL}/requests`,
         {
-          text: formattedText,
-          requestText: formattedText,
+          rawInput,
+          requesterName,
           title,
           category,
           department,
