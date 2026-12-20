@@ -142,7 +142,7 @@ export default function App() {
 
       <footer className="app-footer">
         <div>
-          <strong>The Unseen Machinery — MedOps</strong> • Zero-Delay Emergency Operations Platform
+         <strong>MediTrack</strong> • Zero-Delay Emergency Operations Platform
         </div>
         <div className="footer-status">
           <span className="status-dot" />

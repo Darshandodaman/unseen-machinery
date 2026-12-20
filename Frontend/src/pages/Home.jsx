@@ -78,7 +78,7 @@ const Home = () => {
             margin: "0 auto 2rem",
           }}
         >
-          The Unseen Machinery automatically detects low medical stocks, expiring
+          MediTrack automatically detects low medical stocks, expiring
           supplies, and delayed tasks—and keeps reminding doctors, attenders, and
           suppliers until the work is confirmed complete.
         </p>

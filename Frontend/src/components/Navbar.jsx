@@ -73,7 +73,7 @@ const Navbar = () => {
         <span className="brand-icon">
           <Plus size={18} strokeWidth={2.8} />
         </span>
-        <span className="brand-text">The Unseen Machinery</span>
+        <span className="brand-text">MediTrack</span>
         <span className="brand-tag">
           {isLoggedIn
             ? role === "admin"
