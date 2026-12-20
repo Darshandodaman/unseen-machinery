@@ -1,155 +1,153 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
-const initialInventory = [
+const INITIAL_STOCK = [
   {
-    id: "MED-101",
-    name: "Epinephrine Auto-Injector",
-    category: "Medicine",
-    location: "ER Pharmacy",
-    stock: 4,
-    minStock: 20,
-    expiryDate: "2027-01-05",
-    daysToExpiry: 16,
-    assignedTo: "Dr. Rao / Central Pharmacy",
-  },
-  {
-    id: "EQP-204",
-    name: "Portable Ventilator Unit",
-    category: "Equipment",
-    location: "ICU Ward B",
-    stock: 1,
-    minStock: 4,
-    expiryDate: "2028-06-01",
-    daysToExpiry: 529,
-    assignedTo: "Biomedical Maintenance",
-  },
-  {
-    id: "MED-118",
-    name: "Insulin Glargine Vials",
-    category: "Medicine",
-    location: "Ward C Storage",
-    stock: 18,
-    minStock: 15,
+    id: "st-1",
+    sku: "MED-EPI-100",
+    name: "Epinephrine (Adrenaline) 1mg/mL",
+    category: "Emergency Medicine",
+    ward: "ICU & Trauma Pharmacy",
+    qty: 8,
+    reorderLevel: 25,
     expiryDate: "2026-12-28",
-    daysToExpiry: 8,
-    assignedTo: "Pharmacy Attender",
+    vendor: "Apex Pharma Supplies",
+    unitCost: 140,
   },
   {
-    id: "EQP-219",
-    name: "Oxygen Cylinder (Type D)",
-    category: "Equipment",
-    location: "Emergency Bay",
-    stock: 3,
-    minStock: 12,
-    expiryDate: "2029-01-10",
-    daysToExpiry: 752,
-    assignedTo: "Supply Vendor",
+    id: "st-2",
+    sku: "MED-INS-042",
+    name: "Insulin Regular Vial (10mL)",
+    category: "Critical Care",
+    ward: "Ward 2 & Emergency",
+    qty: 12,
+    reorderLevel: 20,
+    expiryDate: "2027-01-05",
+    vendor: "BioMed Distributors",
+    unitCost: 320,
   },
   {
-    id: "LAB-305",
-    name: "Troponin-I Rapid Test Kits",
-    category: "Lab Supply",
-    location: "Diagnostics Lab",
-    stock: 6,
-    minStock: 25,
-    expiryDate: "2027-01-12",
-    daysToExpiry: 23,
-    assignedTo: "Lab In-Charge",
+    id: "st-3",
+    sku: "SUP-O2M-019",
+    name: "High-Flow Oxygen Masks (Adult)",
+    category: "Consumables",
+    ward: "Respiratory Store",
+    qty: 15,
+    reorderLevel: 50,
+    expiryDate: "2028-06-30",
+    vendor: "MedLine Essentials",
+    unitCost: 95,
   },
   {
-    id: "MED-142",
-    name: "IV Saline (0.9% NaCl)",
-    category: "Medicine",
-    location: "General Ward",
-    stock: 120,
-    minStock: 50,
+    id: "st-4",
+    sku: "MED-HEP-088",
+    name: "Heparin Sodium Injection",
+    category: "Cardiac / ICU",
+    ward: "Cardiac ICU",
+    qty: 34,
+    reorderLevel: 15,
     expiryDate: "2027-09-15",
-    daysToExpiry: 269,
-    assignedTo: "Main Store",
+    vendor: "Apex Pharma Supplies",
+    unitCost: 260,
+  },
+  {
+    id: "st-5",
+    sku: "SUP-IVC-201",
+    name: "IV Cannula 18G (Sterile)",
+    category: "Consumables",
+    ward: "Central Store",
+    qty: 180,
+    reorderLevel: 100,
+    expiryDate: "2028-03-20",
+    vendor: "MedLine Essentials",
+    unitCost: 28,
   },
 ];
 
-const getDetectionStatus = (item) => {
-  const lowStock = item.stock < item.minStock;
-  const expiringSoon = item.daysToExpiry <= 30;
-
-  if (lowStock && expiringSoon) {
-    return { label: "Low Stock & Expiring", badge: "badge-danger", type: "critical" };
-  }
-  if (lowStock) {
-    return { label: "Low Stock Detected", badge: "badge-danger", type: "low" };
-  }
-  if (expiringSoon) {
-    return { label: `Expiring in ${item.daysToExpiry}d`, badge: "badge-warning", type: "expiry" };
-  }
-  return { label: "Healthy", badge: "badge-success", type: "healthy" };
+const getDaysUntil = (dateStr) => {
+  const diff = new Date(dateStr) - new Date();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
 };
 
 const StockDetection = () => {
-  const navigate = useNavigate();
-  const [filter, setFilter] = useState("all");
-  const [items] = useState(initialInventory);
+  const [stock, setStock] = useState(INITIAL_STOCK);
+  const [filter, setFilter] = useState("All");
+  const [poList, setPoList] = useState([]);
   const [notice, setNotice] = useState("");
 
-  const enriched = items.map((item) => ({
-    ...item,
-    status: getDetectionStatus(item),
-  }));
+  const isLow = (item) => item.qty <= item.reorderLevel;
+  const isExpiring = (item) => getDaysUntil(item.expiryDate) <= 30;
 
-  const filtered = enriched.filter((item) => {
-    if (filter === "all") return true;
-    if (filter === "issues") return item.status.type !== "healthy";
-    if (filter === "low") return item.stock < item.minStock;
-    if (filter === "expiry") return item.daysToExpiry <= 30;
+  const generateSinglePO = (item) => {
+    const orderQty = Math.max(item.reorderLevel * 2 - item.qty, 20);
+    const total = orderQty * item.unitCost;
+    const poEntry = {
+      poNumber: `PO-${Date.now().toString().slice(-5)}`,
+      date: new Date().toISOString().slice(0, 10),
+      vendor: item.vendor,
+      sku: item.sku,
+      item: item.name,
+      orderQty,
+      unitCost: item.unitCost,
+      total,
+    };
+
+    setPoList((prev) => [poEntry, ...prev]);
+
+    const csv = [
+      "PO Number,Date,Vendor,SKU,Item,Order Qty,Unit Cost (INR),Total (INR)",
+      `${poEntry.poNumber},${poEntry.date},"${poEntry.vendor}",${poEntry.sku},"${poEntry.item}",${poEntry.orderQty},${poEntry.unitCost},${poEntry.total}`,
+    ].join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${poEntry.poNumber}_${item.sku}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+
+    setNotice(
+      `Generated ${poEntry.poNumber} for ${orderQty}× ${item.name} (${item.vendor}) — CSV downloaded.`
+    );
+  };
+
+  const restockQuick = (id) => {
+    setStock((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, qty: item.qty + item.reorderLevel } : item
+      )
+    );
+    setNotice("Stock quantity updated locally.");
+  };
+
+  const filtered = stock.filter((item) => {
+    if (filter === "Low Stock") return isLow(item);
+    if (filter === "Expiring Soon") return isExpiring(item);
     return true;
   });
 
-  const lowCount = enriched.filter((i) => i.stock < i.minStock).length;
-  const expiryCount = enriched.filter((i) => i.daysToExpiry <= 30).length;
-
-  const triggerReminder = (item) => {
-    const existing = JSON.parse(localStorage.getItem("medops_reminders") || "[]");
-    const newReminder = {
-      id: `REM-${Date.now().toString().slice(-4)}`,
-      title: `Restock / Replace: ${item.name} (${item.location})`,
-      recipient: item.assignedTo,
-      channel: "Request & Mail",
-      intervalValue: 2,
-      intervalUnit: "hours",
-      status: "Pending Confirmation",
-      remindersSent: 1,
-      lastReminded: "Just now",
-      createdAt: new Date().toLocaleString(),
-      completed: false,
-    };
-    localStorage.setItem("medops_reminders", JSON.stringify([newReminder, ...existing]));
-    setNotice(`Auto-reminder started for "${item.name}" → ${item.assignedTo} (every 2 hours until confirmed).`);
-    setTimeout(() => setNotice(""), 4500);
-  };
+  const lowCount = stock.filter(isLow).length;
+  const expiringCount = stock.filter(isExpiring).length;
 
   return (
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Medical Requirement &amp; Expiry Detection</h1>
+          <h1 className="page-title">Stock &amp; Expiry Detection</h1>
           <p className="page-subtitle">
-            Automatically detects where stock is running low or expiry dates are approaching so requests can be escalated before emergencies happen.
+            Automatically detect low-stock critical medicines and near-expiry batches, and generate one-click vendor Purchase Orders (POs).
           </p>
         </div>
-        <button onClick={() => navigate("/reminders")} className="btn btn-primary">
-          Open Auto-Reminders →
-        </button>
       </div>
 
       {notice && (
         <div
           style={{
             background: "var(--success-bg)",
-            border: "1px solid rgba(16, 185, 129, 0.4)",
+            border: "1px solid rgba(16, 185, 129, 0.35)",
             color: "#6ee7b7",
-            padding: "0.8rem 1rem",
-            borderRadius: "10px",
+            padding: "0.75rem 1rem",
+            borderRadius: "8px",
             marginBottom: "1.4rem",
             fontSize: "0.9rem",
           }}
@@ -158,106 +156,180 @@ const StockDetection = () => {
         </div>
       )}
 
+      {/* KPIs */}
       <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-label">Tracked SKUs</div>
+          <div className="stat-value">{stock.length}</div>
+          <div className="stat-meta">Medicines &amp; consumables</div>
+        </div>
         <div className="stat-card">
           <div className="stat-label">Low Stock Alerts</div>
           <div className="stat-value">{lowCount}</div>
-          <span className="badge badge-danger">Refill Required</span>
+          <span className={`badge ${lowCount > 0 ? "badge-danger" : "badge-success"}`}>
+            {lowCount > 0 ? "Reorder Needed" : "Healthy"}
+          </span>
         </div>
         <div className="stat-card">
           <div className="stat-label">Expiring Within 30 Days</div>
-          <div className="stat-value">{expiryCount}</div>
-          <span className="badge badge-warning">Replace Soon</span>
+          <div className="stat-value">{expiringCount}</div>
+          <span className={`badge ${expiringCount > 0 ? "badge-warning" : "badge-success"}`}>
+            {expiringCount > 0 ? "Batch Rotation Required" : "All Clear"}
+          </span>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Total Monitored Items</div>
-          <div className="stat-value">{items.length}</div>
-          <span className="badge badge-success">Auto-Scan Active</span>
+          <div className="stat-label">POs Generated Today</div>
+          <div className="stat-value">{poList.length}</div>
+          <div className="stat-meta">Ready to send to vendors</div>
         </div>
       </div>
 
-      <div className="panel">
-        <div className="panel-header" style={{ flexWrap: "wrap", gap: "0.8rem" }}>
-          <h2 className="section-title" style={{ marginBottom: 0 }}>
-            Detected Requirements
-          </h2>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {[
-              { key: "all", label: "All Items" },
-              { key: "issues", label: "All Alerts" },
-              { key: "low", label: "Low Stock" },
-              { key: "expiry", label: "Expiring Soon" },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setFilter(tab.key)}
-                className={filter === tab.key ? "btn btn-primary" : "btn btn-outline"}
-                style={{ padding: "0.4rem 0.85rem", fontSize: "0.82rem" }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Filters */}
+      <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.2rem", flexWrap: "wrap" }}>
+        {["All", "Low Stock", "Expiring Soon"].map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setFilter(tab)}
+            className={filter === tab ? "btn btn-primary" : "btn btn-outline"}
+            style={{ padding: "0.42rem 0.9rem", fontSize: "0.82rem" }}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
 
+      {/* Stock Table */}
+      <div className="panel" style={{ marginBottom: "1.6rem" }}>
+        <div className="panel-header">
+          <h2 className="section-title" style={{ marginBottom: 0 }}>
+            Inventory &amp; Expiry Monitor
+          </h2>
+        </div>
         <div className="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>Item ID</th>
-                <th>Name / Category</th>
-                <th>Ward / Location</th>
-                <th>Stock / Min</th>
+                <th>SKU / Item</th>
+                <th>Ward</th>
+                <th>Qty / Reorder</th>
                 <th>Expiry Date</th>
-                <th>Detection Status</th>
-                <th>Action</th>
+                <th>Status</th>
+                <th style={{ textAlign: "right" }}>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((item) => (
-                <tr key={item.id}>
-                  <td><strong>{item.id}</strong></td>
-                  <td>
-                    <div>{item.name}</div>
-                    <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{item.category}</div>
-                  </td>
-                  <td>{item.location}</td>
-                  <td>
-                    <span style={{ color: item.stock < item.minStock ? "#f87171" : "var(--text-main)", fontWeight: 600 }}>
-                      {item.stock}
-                    </span>{" "}
-                    / {item.minStock}
-                  </td>
-                  <td>
-                    <div>{item.expiryDate}</div>
-                    <div style={{ fontSize: "0.78rem", color: item.daysToExpiry <= 30 ? "#fbbf24" : "var(--text-muted)" }}>
-                      {item.daysToExpiry} days left
-                    </div>
-                  </td>
-                  <td>
-                    <span className={`badge ${item.status.badge}`} style={{ marginTop: 0 }}>
-                      {item.status.label}
-                    </span>
-                  </td>
-                  <td>
-                    {item.status.type !== "healthy" ? (
-                      <button
-                        onClick={() => triggerReminder(item)}
-                        className="btn btn-primary"
-                        style={{ padding: "0.38rem 0.75rem", fontSize: "0.8rem" }}
+              {filtered.map((item) => {
+                const daysLeft = getDaysUntil(item.expiryDate);
+                const low = isLow(item);
+                const expiring = isExpiring(item);
+
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{item.name}</div>
+                      <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                        {item.sku} • {item.vendor}
+                      </div>
+                    </td>
+                    <td>{item.ward}</td>
+                    <td>
+                      <strong style={{ color: low ? "#f87171" : "var(--text-main)" }}>
+                        {item.qty}
+                      </strong>{" "}
+                      <span style={{ color: "var(--text-muted)" }}>/ {item.reorderLevel}</span>
+                    </td>
+                    <td>
+                      <div>{item.expiryDate}</div>
+                      <div
+                        style={{
+                          fontSize: "0.76rem",
+                          color: expiring ? "#fbbf24" : "var(--text-muted)",
+                        }}
                       >
-                        Request &amp; Remind
-                      </button>
-                    ) : (
-                      <span style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>OK</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                        {daysLeft > 0 ? `${daysLeft} days left` : "Expired"}
+                      </div>
+                    </td>
+                    <td>
+                      {low && expiring ? (
+                        <span className="badge badge-danger" style={{ marginTop: 0 }}>
+                          Low &amp; Expiring
+                        </span>
+                      ) : low ? (
+                        <span className="badge badge-danger" style={{ marginTop: 0 }}>
+                          Low Stock
+                        </span>
+                      ) : expiring ? (
+                        <span className="badge badge-warning" style={{ marginTop: 0 }}>
+                          Expiring Soon
+                        </span>
+                      ) : (
+                        <span className="badge badge-success" style={{ marginTop: 0 }}>
+                          Optimal
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: "right" }}>
+                      <div style={{ display: "inline-flex", gap: "0.45rem" }}>
+                        <button
+                          onClick={() => generateSinglePO(item)}
+                          className="btn btn-primary"
+                          style={{ padding: "0.36rem 0.78rem", fontSize: "0.78rem" }}
+                        >
+                          Generate PO
+                        </button>
+                        <button
+                          onClick={() => restockQuick(item.id)}
+                          className="btn btn-outline"
+                          style={{ padding: "0.36rem 0.78rem", fontSize: "0.78rem" }}
+                        >
+                          + Restock
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Generated POs History */}
+      {poList.length > 0 && (
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="section-title" style={{ marginBottom: 0 }}>
+              Recent Purchase Orders
+            </h2>
+          </div>
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>PO Number</th>
+                  <th>Vendor</th>
+                  <th>Item</th>
+                  <th>Order Qty</th>
+                  <th>Total (INR)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {poList.map((po) => (
+                  <tr key={po.poNumber}>
+                    <td style={{ fontFamily: "monospace", color: "var(--primary-light)" }}>
+                      {po.poNumber}
+                    </td>
+                    <td>{po.vendor}</td>
+                    <td>{po.item}</td>
+                    <td>{po.orderQty}</td>
+                    <td style={{ fontWeight: 600 }}>₹{po.total.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
