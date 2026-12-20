@@ -14,6 +14,7 @@ import Analytics from "./pages/Analytics";
 import PartnerHospitals from "./pages/PartnerHospitals";
 import DoctorRoster from "./pages/DoctorRoster";
 import ShiftHandover from "./pages/ShiftHandover";
+import EquipmentLog from "./pages/EquipmentLog";
 import Policies from "./pages/Policies";
 import RequestDetails from "./pages/RequestDetails";
 
@@ -106,6 +107,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ShiftHandover />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/equipment"
+            element={
+              <ProtectedRoute>
+                <EquipmentLog />
               </ProtectedRoute>
             }
           />
